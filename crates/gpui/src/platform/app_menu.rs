@@ -20,7 +20,9 @@ pub struct MenuCommandState {
 pub enum MenuRole {
     /// The macOS Window menu, including window management commands.
     Window,
-    /// The macOS Services menu, usually a submenu of the application menu.
+    /// The Services menu, usually a submenu of the application menu. AppKit
+    /// fills it, so it exists only on macOS.
+    #[cfg(target_os = "macos")]
     Services,
 }
 
@@ -79,7 +81,10 @@ impl Menu {
 /// OS menus are menus that are recognized by the operating system
 /// This allows the operating system to provide specialized items for
 /// these menus
-#[deprecated(since = "0.4.0", note = "use Menu with MenuRole::Services instead")]
+#[deprecated(
+    since = "0.4.0",
+    note = "use Menu with MenuRole::Services on macOS instead"
+)]
 #[derive(Clone)]
 pub struct OsMenu {
     /// The name of the menu
@@ -118,7 +123,7 @@ pub enum MenuItem {
     /// A menu, managed by the system (for example, the Services menu on macOS)
     #[deprecated(
         since = "0.4.0",
-        note = "use MenuItem::Submenu with MenuRole::Services instead"
+        note = "use MenuItem::Submenu with MenuRole::Services on macOS instead"
     )]
     #[expect(deprecated)]
     SystemMenu(OsMenu),
@@ -158,7 +163,7 @@ impl MenuItem {
     /// Creates a new submenu that is populated by the OS
     #[deprecated(
         since = "0.4.0",
-        note = "use MenuItem::submenu(Menu::new(name).role(MenuRole::Services)) instead"
+        note = "use MenuItem::submenu(Menu::new(name).role(MenuRole::Services)) on macOS instead"
     )]
     pub fn os_submenu(name: impl Into<SharedString>, menu_type: SystemMenuType) -> Self {
         Self::SystemMenu(OsMenu {
@@ -257,7 +262,10 @@ pub type OwnedMenu = Menu;
 #[deprecated(since = "0.4.0", note = "use MenuItem instead")]
 pub type OwnedMenuItem = MenuItem;
 /// Compatibility alias for [`OsMenu`].
-#[deprecated(since = "0.4.0", note = "use Menu with MenuRole::Services instead")]
+#[deprecated(
+    since = "0.4.0",
+    note = "use Menu with MenuRole::Services on macOS instead"
+)]
 #[expect(deprecated)]
 pub type OwnedOsMenu = OsMenu;
 
@@ -413,24 +421,20 @@ mod tests {
     #[gpui::test]
     fn app_menu_snapshot(cx: &App) {
         assert!(cx.get_menus().is_none());
-        cx.set_menus([
-            Menu::new("App").items([
-                MenuItem::action("Toggle", NoAction).checked(true),
-                MenuItem::submenu(Menu::new("Services").role(MenuRole::Services)),
-            ]),
-            Menu::new("창").role(MenuRole::Window),
-        ]);
+        cx.set_menus([Menu::new("App").items([
+            MenuItem::action("Toggle", NoAction).checked(true),
+            MenuItem::submenu(Menu::new("창").role(MenuRole::Window)),
+        ])]);
         let snapshot = cx.get_menus().unwrap();
         cx.set_menus([]);
         assert!(cx.get_menus().unwrap().is_empty());
         assert_eq!(snapshot[0].name.as_ref(), "App");
         assert!(snapshot[0].items[0].is_checked());
         assert_eq!(snapshot[0].role, None);
-        let MenuItem::Submenu(services) = &snapshot[0].items[1] else {
-            panic!("expected the Services submenu");
+        let MenuItem::Submenu(window) = &snapshot[0].items[1] else {
+            panic!("expected the Window submenu");
         };
-        assert_eq!(services.role, Some(MenuRole::Services));
-        assert_eq!(snapshot[1].role, Some(MenuRole::Window));
+        assert_eq!(window.role, Some(MenuRole::Window));
     }
 
     #[test]

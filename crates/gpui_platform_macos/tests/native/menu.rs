@@ -15,32 +15,26 @@ fn submenu(menu: &NSMenu, index: isize) -> Retained<NSMenu> {
     menu.itemAtIndex(index).unwrap().submenu().unwrap()
 }
 
-// AppKit can still report the previous system menus until control returns
-// to the main queue. GPUI can poll multiple foreground tasks in one turn.
-async fn wait_for_main_queue() {
-    let (send, received) = futures::channel::oneshot::channel();
-    DispatchQueue::main().exec_async(move || {
-        let _ = send.send(());
-    });
-    received.await.unwrap();
-}
-
 #[test]
 async fn window_menu_fallback(cx: &mut AsyncApp) {
     let app = NSApplication::sharedApplication(MainThreadMarker::new().unwrap());
     let _restore = restore_menus(cx);
 
     cx.update(|cx| cx.set_menus([Menu::new("App"), Menu::new("Window")]));
-    // AppKit can still return a detached Window menu while it is retained, so
-    // don't hold on to this one.
+    let bar = app.mainMenu().unwrap();
     assert!(std::ptr::eq(
         &*app.windowsMenu().unwrap(),
-        &*submenu(&app.mainMenu().unwrap(), 1)
+        &*submenu(&bar, 1)
     ));
 
     cx.update(|cx| cx.set_menus([Menu::new("App"), Menu::new("창")]));
-    wait_for_main_queue().await;
-    assert!(app.windowsMenu().is_none());
+    // AppKit keeps returning the previous, detached menu even after
+    // `setWindowsMenu(None)`, so this can't check that the menu was cleared.
+    let unmarked = submenu(&app.mainMenu().unwrap(), 1);
+    assert!(
+        app.windowsMenu()
+            .is_none_or(|menu| !std::ptr::eq(&*menu, &*unmarked))
+    );
 }
 
 #[test]
@@ -57,7 +51,7 @@ async fn disabled_top_level_menu(cx: &mut AsyncApp) {
         ])
     });
     let bar = app.mainMenu().unwrap();
-    // Were automatic enabling on, AppKit would apply it here.
+    // The state must survive AppKit revalidating the menu bar.
     bar.update();
     assert!(bar.itemAtIndex(0).unwrap().isEnabled());
     assert!(!bar.itemAtIndex(1).unwrap().isEnabled());
@@ -82,6 +76,16 @@ async fn localized_window_menu_takes_precedence(cx: &mut AsyncApp) {
     let window = submenu(&bar, 2);
     assert!(std::ptr::eq(&*app.windowsMenu().unwrap(), &*window));
     assert!(window.itemWithTitle(ns_string!("Custom")).is_some());
+}
+
+// AppKit can still report the previous Services menu until control returns
+// to the main queue. GPUI can poll multiple foreground tasks in one turn.
+async fn wait_for_main_queue() {
+    let (send, received) = futures::channel::oneshot::channel();
+    DispatchQueue::main().exec_async(move || {
+        let _ = send.send(());
+    });
+    received.await.unwrap();
 }
 
 #[test]

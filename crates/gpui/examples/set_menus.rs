@@ -100,7 +100,9 @@ fn set_app_menus(cx: &mut App) {
     let app_state = cx.global::<AppState>();
     cx.set_menus([
         Menu::new("set_menus").items([
+            #[cfg(target_os = "macos")]
             MenuItem::submenu(Menu::new("Services").role(MenuRole::Services)),
+            #[cfg(target_os = "macos")]
             MenuItem::separator(),
             MenuItem::action("Disabled Item", ToggleCheck).disabled(true),
             MenuItem::submenu(Menu::new("Disabled Submenu").disabled(true)),
