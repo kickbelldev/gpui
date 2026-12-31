@@ -21,4 +21,5 @@ Replace `MenuItem::os_submenu("Services", SystemMenuType::Services)` with
 are deprecated and remain available for one release.
 
 The first menu with each role wins. Platforms without the corresponding
-system menu ignore the role.
+system menu ignore the role. Roles only apply to menus passed to
+`App::set_menus`, not to Dock submenus.

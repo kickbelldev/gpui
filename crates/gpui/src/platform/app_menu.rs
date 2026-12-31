@@ -13,6 +13,9 @@ pub struct MenuCommandState {
 ///
 /// The first menu with a given role wins, visiting each menu before its
 /// submenus in menu bar order. Platforms without that system menu ignore it.
+///
+/// Roles only apply to menus passed to [`App::set_menus`].
+/// Submenus passed to [`App::set_dock_menu`] ignore them.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MenuRole {
     /// The macOS Window menu, including window management commands.

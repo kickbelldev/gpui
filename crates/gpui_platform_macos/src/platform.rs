@@ -387,6 +387,8 @@ impl MacPlatform {
         unsafe {
             let application_menu = NSMenu::new(self.1);
             let _: () = msg_send![&application_menu, setDelegate: delegate];
+            // Automatic enabling can overwrite the `disabled` state of the menus in the bar.
+            application_menu.setAutoenablesItems(false);
 
             for menu_config in menus {
                 let menu = NSMenu::new(self.1);
@@ -410,6 +412,7 @@ impl MacPlatform {
                 let menu_item = NSMenuItem::new(self.1);
                 menu_item.setTitle(&menu_title);
                 menu_item.setSubmenu(Some(&menu));
+                menu_item.setEnabled(!menu_config.disabled);
                 application_menu.addItem(&menu_item);
             }
 
