@@ -253,11 +253,11 @@ pub use platform::{
     DisplayId, DrawOutcome, DummyKeyboardMapper, FontData, FrameRequestSource, GenericFontFamily,
     GraphicalEnvironment, HeadlessAtlas, HeadlessWindows, InputHandler, InvalidKeystrokeError,
     KEYSTROKE_PARSE_EXPECTED_MESSAGE, KeybindingKeystroke, Keystroke, KeystrokeDisplay,
-    MAX_BUTTONS_PER_SIDE, Menu, MenuCommandState, MenuItem, Modifiers, NoopTextSystem,
-    OperatingSystem, OsAction, OsMenu, PathPromptOptions, Platform, PlatformAtlas, PlatformDisplay,
+    MAX_BUTTONS_PER_SIDE, Menu, MenuCommandState, MenuItem, MenuRole, Modifiers, NoopTextSystem,
+    OperatingSystem, OsAction, PathPromptOptions, Platform, PlatformAtlas, PlatformDisplay,
     PlatformFrameSignal, PlatformInfo, PlatformInputHandler, PlatformKeyboardLayout,
     PlatformKeyboardMapper, PlatformTarget, PlatformTextSystem, PlatformWindow, PowerMode,
-    PromptButton, PromptLevel, RequestFrameOptions, ResizeEdge, SystemMenuType, SystemNotification,
+    PromptButton, PromptLevel, RequestFrameOptions, ResizeEdge, SystemNotification,
     SystemNotificationAction, SystemNotificationResponse, TextInputAction, TextInputConfiguration,
     TextInputStateChange, TextRenderingMode, ThermalState, Tiling, TitlebarOptions, UTF16Selection,
     WindowAppearance, WindowBackgroundAppearance, WindowBounds, WindowButton, WindowButtonLayout,
@@ -273,7 +273,7 @@ pub use platform::{
 #[cfg(feature = "bench-support")]
 pub use platform::{GpuStats, GpuStatsUnsupported};
 #[expect(deprecated)]
-pub use platform::{OwnedMenu, OwnedMenuItem, OwnedOsMenu};
+pub use platform::{OsMenu, OwnedMenu, OwnedMenuItem, OwnedOsMenu, SystemMenuType};
 #[cfg(any(test, feature = "test-support"))]
 pub use platform::{TestPlatform, TestWindow};
 pub use platform_scheduler::ForegroundSession;
